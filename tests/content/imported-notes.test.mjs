@@ -32,7 +32,7 @@ const expectedCategories = new Map([
 	["Linux", 4],
 	["Mysql", 9],
 	["Redis", 3],
-	["配置AI工作站", 3],
+	["配置AI工作站", 1],
 ]);
 
 const expectedStackTags = new Map([
@@ -150,10 +150,10 @@ describe("Obsidian 笔记导入结果", () => {
 			descriptionsByTitle.set(data.title, data.description);
 		}
 
-		assert.equal(descriptionsByTitle.size, 57);
+		assert.equal(descriptionsByTitle.size, 55);
 		assert.equal(
 			new Set(descriptionsByTitle.values()).size,
-			57,
+			55,
 			"每篇文章应有独立摘要",
 		);
 		assert.equal(
@@ -183,9 +183,10 @@ describe("Obsidian 笔记导入结果", () => {
 		assert.doesNotMatch(asyncAwaitPost.body, /^#\s+从 Channel 到 Future/m);
 	});
 
-	it("Obsidian 导入目录保留排除资产平台管理和 Eino 后的 57 篇文章", async () => {
+	it("Obsidian 导入目录保留排除资产平台管理和 Eino 后的 55 篇文章", async () => {
 		const files = await collectImportedMarkdownFiles();
-		assert.equal(files.length, 57);
+		assert.equal(files.length, 55);
+
 
 		const categoryCounts = new Map();
 		for (const file of files) {
@@ -204,16 +205,14 @@ describe("Obsidian 笔记导入结果", () => {
 		assert.deepEqual(categoryCounts, expectedCategories);
 	});
 
-	it("公开 AI 工作站文章不带加密字段且源码凭据已脱敏", async () => {
+	it("公开 AI 工作站文章不带加密字段且源码不含明文凭据", async () => {
 		const files = await collectMarkdownFiles(postsRoot);
-		let redactionCount = 0;
 		for (const file of files) {
 			const source = await readFile(file, "utf8");
 			const { data } = parsePost(source);
 			for (const pattern of potentialSecretPatterns) {
 				assert.doesNotMatch(source, pattern);
 			}
-			redactionCount += source.match(/REDACTED_SECRET/g)?.length ?? 0;
 
 			if (data.category === "配置AI工作站") {
 				assert.notEqual(data.encrypted, true);
@@ -221,9 +220,8 @@ describe("Obsidian 笔记导入结果", () => {
 				assert.equal(data.passwordEnv, undefined);
 			}
 		}
-
-		assert.ok(redactionCount > 0, "至少应脱敏一处源笔记中的凭据");
 	});
+
 
 	it("使用精简且统一的技术栈与主题标签", async () => {
 		const files = await collectImportedMarkdownFiles();

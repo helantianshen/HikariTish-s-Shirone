@@ -12,7 +12,7 @@ test.describe("Feed and Subscription System", () => {
 		expect(text).toContain("<channel>");
 		expect(text).toContain("<title>HikariTish</title>");
 		expect(text).toContain("<title>Docker常用命令</title>");
-		expect(text.match(/<item>/g)).toHaveLength(56);
+		expect(text.match(/<item>/g)).toHaveLength(76);
 	});
 
 	test("serves valid Atom 1.0 XML feed with correct content type", async ({
@@ -30,7 +30,8 @@ test.describe("Feed and Subscription System", () => {
 		);
 		expect(text).toContain("<title>HikariTish</title>");
 		expect(text).toContain("<title>Docker常用命令</title>");
-		expect(text.match(/<entry>/g)).toHaveLength(56);
+		expect(text.match(/<entry>/g)).toHaveLength(76);
+
 		expect(text).toContain('<content type="html">');
 	});
 

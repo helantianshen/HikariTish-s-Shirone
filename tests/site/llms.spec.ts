@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("LLMs.txt & AI-friendly Content Endpoints", () => {
-	test("GET /llms.txt returns the 56 imported public articles", async ({
+	test("GET /llms.txt returns the 76 public articles", async ({
 		page,
 	}) => {
 		const response = await page.goto("/llms.txt");
@@ -24,8 +24,8 @@ test.describe("LLMs.txt & AI-friendly Content Endpoints", () => {
 		// 验证公开文章目录索引
 		expect(text).toContain("## Articles");
 		expect(text).toContain("/posts/docker/docker常用命令/");
-		expect(text).toContain("/posts/ai-workstation/ai安装/");
-		expect(text?.match(/\/posts\//g)).toHaveLength(56);
+		expect(text).toContain("/posts/ai-workstation/goland-调优/");
+		expect(text?.match(/\/posts\//g)).toHaveLength(76);
 
 		// 验证全量正文链接
 		expect(text).toContain("## Full Text Dump");
@@ -36,7 +36,7 @@ test.describe("LLMs.txt & AI-friendly Content Endpoints", () => {
 		expect(text).not.toContain("/posts/eino/");
 	});
 
-	test("GET /llms-full.txt concatenates imported articles with redacted credentials", async ({
+	test("GET /llms-full.txt concatenates imported articles", async ({
 		page,
 	}) => {
 		const response = await page.goto("/llms-full.txt");
@@ -55,8 +55,8 @@ test.describe("LLMs.txt & AI-friendly Content Endpoints", () => {
 		// 验证公开文章包含完整正文内容
 		expect(text).toContain("## Docker常用命令");
 		expect(text).toContain("# Docker 常用命令");
-		expect(text).toContain("## AI安装");
-		expect(text).toContain("REDACTED_SECRET");
+		expect(text).toContain("## GoLand 调优");
+
 
 		// 导入副本中不能残留常见真实凭据形态。
 		expect(text).not.toMatch(/sk-[A-Za-z0-9_-]{20,}/);

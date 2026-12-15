@@ -45,7 +45,7 @@ const expectedCategoryCounts = new Map([
 	["Linux", 4],
 	["Mysql", 9],
 	["Redis", 3],
-	["配置AI工作站", 3],
+	["配置AI工作站", 1],
 ]);
 const categoryTags = new Map([
 	["Docker", "docker"],
@@ -125,22 +125,12 @@ const articleTopicTags = new Map([
 	["Redis/数据结构：Hash 哈希底层原理", ["数据结构", "底层原理"]],
 	["Redis/数据结构：List 列表底层原理", ["数据结构", "底层原理"]],
 	["Redis/数据结构：String 与 SDS 底层原理", ["数据结构", "底层原理"]],
-	["配置AI工作站/AI安装", ["开发环境"]],
 	["配置AI工作站/GoLand 调优", ["开发环境", "性能优化"]],
-	["配置AI工作站/pi-pattern-retry-配置指南", ["工程实践"]],
 ]);
 const curatedDescriptions = new Map([
 	[
-		"配置AI工作站/AI安装",
-		"汇总 Pi Agent 与 Oh My Pi 在 Windows、Linux 上的安装、配置文件和扩展管理流程。",
-	],
-	[
 		"配置AI工作站/GoLand 调优",
 		"整理 GoLand 的 JVM、代码缓存、GC 与 Go 工具进程参数，改善大型项目中的内存占用和响应速度。",
-	],
-	[
-		"配置AI工作站/pi-pattern-retry-配置指南",
-		"说明 pi-pattern-retry 的安装、事件匹配与重试计划配置，用于在服务异常后自动继续会话。",
 	],
 	[
 		"Docker/Docker常用命令",
@@ -551,7 +541,8 @@ function buildPost(note, registry) {
 }
 
 function assertInventory(notes) {
-	assert.equal(notes.length, 57, "导入清单必须恰好包含 57 篇笔记");
+	assert.equal(notes.length, 55, "导入清单必须恰好包含 55 篇笔记");
+
 	const actualCounts = new Map();
 	for (const note of notes) {
 		actualCounts.set(note.category, (actualCounts.get(note.category) ?? 0) + 1);

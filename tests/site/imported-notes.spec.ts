@@ -13,14 +13,17 @@ test.describe("导入的 Obsidian 文章", () => {
 		);
 		await expect(page.locator("#post-cover img")).toBeVisible();
 
-		await page.goto("/posts/ai-workstation/ai安装/", {
+		await page.goto("/posts/ai-workstation/goland-调优/", {
 			waitUntil: "domcontentloaded",
 		});
 		await expect(page.locator('[data-pagefind-meta="title"]')).toContainText(
-			"AI安装",
+			"GoLand 调优",
 		);
-		await expect(page.locator(".markdown-content")).toContainText("Pi Agent");
+		await expect(page.locator(".markdown-content")).toContainText(
+			"自定义虚拟机选项",
+		);
 		await expect(page.locator(".protected-post")).toHaveCount(0);
+
 	});
 
 	test("Go GMP 与 Context 文章在详情页和列表卡片展示本地封面", async ({
@@ -36,13 +39,25 @@ test.describe("导入的 Obsidian 文章", () => {
 		});
 		await expect(page.locator("#post-cover img")).toBeVisible();
 
-		await page.goto("/3/", { waitUntil: "domcontentloaded" });
 		const contextCard = page
 			.locator(".m3-blog-postcard")
 			.filter({ hasText: "Go Context 底层原理" });
-		await expect(
-			contextCard.locator(".m3-blog-postcard__cover img"),
-		).toBeVisible();
+		let contextCardFound = false;
+		for (let pageNumber = 1; pageNumber <= 20; pageNumber++) {
+			const response = await page.goto(
+				pageNumber === 1 ? "/" : `/${pageNumber}/`,
+				{ waitUntil: "domcontentloaded" },
+			);
+			if (!response?.ok()) break;
+			if ((await contextCard.count()) > 0) {
+				await expect(
+					contextCard.locator(".m3-blog-postcard__cover img"),
+				).toBeVisible();
+				contextCardFound = true;
+				break;
+			}
+		}
+		expect(contextCardFound).toBe(true);
 	});
 
 	test("新增 Async/Await 文章可直接访问", async ({ page }) => {
@@ -68,7 +83,7 @@ test.describe("导入的 Obsidian 文章", () => {
 
 		await page.goto("/tags/", { waitUntil: "domcontentloaded" });
 		const chips = page.locator(".tag-index__chip");
-		await expect(chips).toHaveCount(28);
+		await expect(chips).toHaveCount(37);
 		for (const [tag, count] of [
 			["go", "14"],
 			["gin", "12"],
