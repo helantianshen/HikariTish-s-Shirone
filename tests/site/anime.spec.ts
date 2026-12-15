@@ -29,17 +29,19 @@ test.describe("番剧页", () => {
 		const watching = page.locator(".anime-card").first();
 		await expect(watching).toHaveAttribute("data-status", "watching");
 		await expect(watching.locator(".anime-card__title")).toHaveText(
-			"为美好的世界献上祝福！ 第一季",
+			"间谍过家家 第二季",
 		);
 		await expect(watching.locator(".m3-progress--linear")).toHaveCount(1);
 		await expect(watching.locator(".anime-card__progress-text")).toHaveText(
-			"1/10",
+			"4/12",
 		);
 
 		await page.getByRole("button", { name: "看完", exact: true }).click();
 		const first = page.locator('.anime-card[data-status="completed"]').first();
 		await expect(first).toHaveAttribute("data-status", "completed");
-		await expect(first.locator(".anime-card__title")).toHaveText("莉可丽丝");
+		await expect(first.locator(".anime-card__title")).toHaveText(
+			"为美好的世界献上祝福！ 第一季",
+		);
 		// 状态 tonal pill（i18n 文案 + 语义色注入）
 		await expect(first.locator(".anime-card__status")).toHaveText("看完");
 		await expect(first.locator(".anime-card__status")).toHaveCSS(
@@ -47,24 +49,29 @@ test.describe("番剧页", () => {
 			/rgb\(|var\(--tertiary\)/,
 		);
 		// 评分 scrim pill（封面右上，star + 数字）
-		await expect(first.locator(".anime-card__rating")).toContainText("9.8");
+		await expect(first.locator(".anime-card__rating")).toContainText("7.7");
 		// 迁移数据带真实封面与外链：封面 img + 可点 <a> + 悬停播放层
 		await expect(first.locator(".anime-card__cover-img")).toHaveCount(1);
 		await expect(first.locator("a.anime-card__cover")).toHaveCount(1);
 		await expect(first.locator("a.anime-card__cover")).toHaveAttribute(
 			"href",
-			/https:\/\/bgm\.tv\/subject\/364450/,
+			/https:\/\/bgm\.tv\/subject\/135275/,
 		);
 		await expect(first.locator(".anime-card__play")).toHaveCount(1);
 		// completed 卡不渲染进度条；watching 卡渲染 determinate 进度 + watched/total
 		await expect(first.locator(".m3-progress--linear")).toHaveCount(0);
 		// 元信息行与题材弱标签
 		await expect(first.locator(".anime-card__meta")).toHaveText(
-			"2022 · A-1 Pictures",
+			"2016 · Studio Deen",
 		);
 		await expect(first.locator(".anime-card__genre").first()).toHaveText(
-			"#动作",
+			"#异世界",
 		);
+		// 带评分的条目仍渲染评分 scrim pill
+		const lycoris = page
+			.locator('.anime-card[data-status="completed"]')
+			.filter({ hasText: "莉可丽丝" });
+		await expect(lycoris.locator(".anime-card__rating")).toContainText("6.3");
 	});
 
 	test("显示页头、状态筛选，并按在看、想看、看完的顺序排列", async ({
@@ -76,20 +83,21 @@ test.describe("番剧页", () => {
 		// 官方 Chips 原子（filter 形态 + 状态前置图标），只列数据中出现的状态
 		const chips = page.locator(".anime-section__chips .m3-chip--filter");
 		await expect(chips).toHaveCount(3);
-		await expect(page.locator(".anime-section__count")).toHaveText("35 部番剧");
+		await expect(page.locator(".anime-section__count")).toHaveText("42 部番剧");
 
 		const loadMore = page.getByRole("button", { name: "加载更多" });
 		await loadMore.click();
 		await loadMore.click();
+		await loadMore.click();
 		const cards = page.locator(".anime-card");
-		await expect(cards).toHaveCount(35);
+		await expect(cards).toHaveCount(42);
 		const statuses = await cards.evaluateAll((elements) =>
 			elements.map((card) => card.getAttribute("data-status")),
 		);
 		expect(statuses).toEqual([
 			...Array(5).fill("watching"),
 			...Array(12).fill("planned"),
-			...Array(18).fill("completed"),
+			...Array(25).fill("completed"),
 		]);
 	});
 
@@ -124,9 +132,9 @@ test.describe("番剧页", () => {
 		await expect(page.locator(".anime-card")).toHaveCount(
 			INITIAL_VISIBLE_COUNT,
 		);
-		await expect(page.locator(".anime-section__count")).toHaveText("18 部番剧");
+		await expect(page.locator(".anime-section__count")).toHaveText("25 部番剧");
 		await expect(page.locator(".anime-card__title").first()).toHaveText(
-			"莉可丽丝",
+			"为美好的世界献上祝福！ 第一季",
 		);
 		// 未知状态值 → 空态文案
 		await page.goto("/anime/?status=nonsense");
@@ -148,7 +156,6 @@ test.describe("番剧页", () => {
 			"前辈是男孩子",
 			"Fate 系列",
 			"魔王的女儿太温柔了！！",
-			"重启人生的千金小姐正在攻略龙帝陛下",
 			"魔女之旅",
 			"和班上第二可爱的女孩子成为了朋友",
 			"薰香花朵凛然绽放",
@@ -156,7 +163,8 @@ test.describe("番剧页", () => {
 			"狼与香辛料",
 			"为美好的世界献上祝福！ 第二季",
 			"为美好的世界献上祝福！ 第三季",
-			"天才王子的赤字国家振兴术",
+			"你好，我是受心上人所托来做恋爱药的魔女。",
+			"义妹生活",
 		]);
 		await expect(page.locator(".anime-section__loading")).toHaveCount(0);
 	});

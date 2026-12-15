@@ -69,6 +69,13 @@ public/assets/anime/covers/*
 !public/assets/anime/covers/konosuba-s2.webp
 !public/assets/anime/covers/konosuba-s3.webp
 !public/assets/anime/covers/genius-prince.webp
+!public/assets/anime/covers/maou-no-ore-ga-dorei-elf.webp
+!public/assets/anime/covers/tanaka-kun.webp
+!public/assets/anime/covers/kanojo-mo-kanojo-s1.webp
+!public/assets/anime/covers/kanojo-mo-kanojo-s2.webp
+!public/assets/anime/covers/yosuga-no-sora.webp
+!public/assets/anime/covers/horemajo.webp
+!public/assets/anime/covers/gimai-seikatsu.webp
 
 # generated responsive moment thumbnails
 public/assets/moments/thumbnails/*
